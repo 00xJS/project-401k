@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0a0d1c">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
     <title>S&amp;P 500 DCA Calculator</title>
     <meta name="description" content="Free S&amp;P 500 dollar-cost-averaging calculator. Replay a 401(k)-style contribution plan, with an employer match, on real SPY daily closes to see what it would be worth today.">
     <meta property="og:title" content="S&amp;P 500 DCA Calculator">
@@ -82,6 +83,83 @@
             --down-wash:   rgba(255, 107, 107, 0.12);   /* --down @ 12% */
             --accent-ring: rgba(255, 154, 68, 0.18);    /* focus halo */
             --shadow-sm:   0 1px 6px rgba(0, 0, 0, 0.35);
+            --glow-a:      rgba(232, 121, 43, 0.10);    /* ambient glow, left */
+            --glow-b:      rgba(194, 62, 140, 0.09);    /* ambient glow, right */
+            --down-line:   rgba(255, 107, 107, 0.30);   /* --down @ 30% */
+        }
+
+        /* ── Light theme. Follows the system unless the visitor picked one with the
+              footer toggle (data-theme on <html>); explicit dark keeps the tokens above.
+              The two blocks below must stay identical. ── */
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme="dark"]) {
+                color-scheme: light;
+                --bg:           #f5f6f8;
+                --bg-raised:    #eceef2;
+                --card:         #ffffff;
+                --card-chrome:  #f3f4f7;
+                --border:       rgba(15, 23, 42, 0.10);
+                --border-hover: rgba(168, 74, 6, 0.55);
+                --text:         #131720;
+                --muted:        #4a5464;
+                --faint:        #5f6b7c;
+                --accent:       #a84a06;
+                --accent-deep:  #8a3c04;
+                --magenta:      #a52c76;
+                --live:         #12703a;
+                --warn:         #855200;
+                --down:         #c02626;
+                --series-blue:  #2a5bc7;
+                --grid:         rgba(15, 23, 42, 0.08);
+                --fill-accent:  rgba(168, 74, 6, 0.12);
+                --tag-bg:       rgba(168, 74, 6, 0.10);
+                --tag-text:     #8f3f05;
+                --shadow:       0 10px 30px rgba(15, 23, 42, 0.08);
+                --btn-ink:      #ffffff;
+                --btc:          #c26a00;
+                --glow-a:       rgba(232, 121, 43, 0.08);
+                --glow-b:       rgba(194, 62, 140, 0.05);
+                --accent-ring:  rgba(168, 74, 6, 0.20);
+                --series-neutral: #7a8296;
+                --live-wash:    rgba(18, 112, 58, 0.12);
+                --down-wash:    rgba(192, 38, 38, 0.10);
+                --down-line:    rgba(192, 38, 38, 0.35);
+                --shadow-sm:    0 1px 4px rgba(15, 23, 42, 0.14);
+            }
+        }
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg:           #f5f6f8;
+            --bg-raised:    #eceef2;
+            --card:         #ffffff;
+            --card-chrome:  #f3f4f7;
+            --border:       rgba(15, 23, 42, 0.10);
+            --border-hover: rgba(168, 74, 6, 0.55);
+            --text:         #131720;
+            --muted:        #4a5464;
+            --faint:        #5f6b7c;
+            --accent:       #a84a06;
+            --accent-deep:  #8a3c04;
+            --magenta:      #a52c76;
+            --live:         #12703a;
+            --warn:         #855200;
+            --down:         #c02626;
+            --series-blue:  #2a5bc7;
+            --grid:         rgba(15, 23, 42, 0.08);
+            --fill-accent:  rgba(168, 74, 6, 0.12);
+            --tag-bg:       rgba(168, 74, 6, 0.10);
+            --tag-text:     #8f3f05;
+            --shadow:       0 10px 30px rgba(15, 23, 42, 0.08);
+            --btn-ink:      #ffffff;
+            --btc:          #c26a00;
+            --glow-a:       rgba(232, 121, 43, 0.08);
+            --glow-b:       rgba(194, 62, 140, 0.05);
+            --accent-ring:  rgba(168, 74, 6, 0.20);
+            --series-neutral: #7a8296;
+            --live-wash:    rgba(18, 112, 58, 0.12);
+            --down-wash:    rgba(192, 38, 38, 0.10);
+            --down-line:    rgba(192, 38, 38, 0.35);
+            --shadow-sm:    0 1px 4px rgba(15, 23, 42, 0.14);
         }
 
         /* `hidden` must beat component display rules, so a panel the script hides
@@ -120,8 +198,8 @@
             z-index: -1;
             pointer-events: none;
             background:
-                radial-gradient(900px 480px at 15% -10%, rgba(232, 121, 43, 0.10), transparent 60%),
-                radial-gradient(800px 480px at 90% 0%, rgba(194, 62, 140, 0.09), transparent 60%);
+                radial-gradient(900px 480px at 15% -10%, var(--glow-a), transparent 60%),
+                radial-gradient(800px 480px at 90% 0%, var(--glow-b), transparent 60%);
         }
 
         ::selection { background: var(--accent-deep); color: var(--btn-ink); }
@@ -355,6 +433,7 @@
         }
         .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--border-hover); }
         .btn-ghost.is-done { color: var(--live); border-color: currentColor; }
+        .theme-toggle { vertical-align: middle; margin-left: 4px; padding: 4px 10px; }
 
         /* ── Workspace: the plan on the left, live results on the right ── */
         .workspace {
@@ -584,7 +663,7 @@
             padding: 10px 12px;
             margin: -6px 0 18px;
             background: var(--down-wash);
-            border: 1px solid rgba(255, 107, 107, 0.30);  /* --down @ 30% */
+            border: 1px solid var(--down-line);
             border-radius: var(--radius-control);
         }
 
@@ -1253,7 +1332,9 @@
         <p>
             <a href="https://observation-deck.netlify.app/">Observation Deck</a> &nbsp;&middot;&nbsp;
             JS &nbsp;&middot;&nbsp;
-            <a href="https://github.com/00xJS/project-401k">GitHub</a>
+            <a href="https://github.com/00xJS/project-401k">GitHub</a> &nbsp;&middot;&nbsp;
+            Theme <button type="button" class="btn-ghost theme-toggle" id="themeToggle"
+                          aria-label="Colour theme: auto. Click to change">auto</button>
         </p>
         <p id="sourceCredit"></p>
         <div class="disclaimer">
@@ -1361,8 +1442,8 @@ const FREQ_PHRASE = { 7: 'every week', 14: 'every two weeks', 30: 'every 30 days
 const sessionData = {};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// deck-chart-theme — call once before creating charts. Dark is the only theme,
-// so the tokens are read at build time and never need a matchMedia listener.
+// deck-chart-theme — call before creating charts. The tokens are read at build
+// time; applyTheme() below clears the cached copy when the colour theme changes.
 // ─────────────────────────────────────────────────────────────────────────────
 function deckChartTheme() {
     const css = getComputedStyle(document.documentElement);
@@ -2621,7 +2702,7 @@ function renderEffect(r, a) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Chart
 // ─────────────────────────────────────────────────────────────────────────────
-let chartTheme = null;      // tokens are static (dark only), so they are read once
+let chartTheme = null;      // tokens read once per colour theme; applyTheme() resets it
 let chartData  = null;      // what the chart is plotting right now, for the readout
 const tickCache = new Map();
 
@@ -2934,7 +3015,7 @@ let heatSeq       = 0;          // bumped to abandon a pass whose identity is go
 let heatStart     = null;       // the visitor's own start date, for the marker
 let heatRaf       = 0;
 let heatBox       = null;       // pixel geometry of the last paint, for hit-testing
-let heatRampRGB   = null;       // the diverging ramp, read from the tokens once
+let heatRampRGB   = null;       // the diverging ramp, read from the tokens once per theme
 let heatObserver  = null;
 
 /** The grid's identity: the two things it actually depends on. */
@@ -3320,6 +3401,64 @@ function downloadCsv() {
 document.getElementById('csvBtn').addEventListener('click', downloadCsv);
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Colour theme — auto (follow the system) → light → dark. The choice lives in
+// localStorage under `theme`; the tiny script in <head> applies it before first paint.
+// Canvas colours are read from the tokens, so a change repaints the charts.
+// ─────────────────────────────────────────────────────────────────────────────
+const themeBtn  = document.getElementById('themeToggle');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+function themeMode() {
+    const t = document.documentElement.getAttribute('data-theme');
+    return t === 'light' || t === 'dark' ? t : 'auto';
+}
+
+/** The button label and the browser chrome colour, from the current theme. */
+function syncThemeToggle() {
+    const mode = themeMode();
+    themeBtn.textContent = mode;
+    themeBtn.setAttribute('aria-label', `Colour theme: ${mode}. Click to change`);
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if (bg) themeMeta.setAttribute('content', bg);
+}
+
+/** Re-read every token the script cached and repaint what was drawn from them. */
+function applyTheme() {
+    syncThemeToggle();
+    chartTheme    = null;
+    heatRampRGB   = null;
+    chartBuiltFor = '';
+    if (lastResult) {
+        const a = asset();
+        renderEffect(lastResult, a);
+        if (!chartPanel.hidden) {
+            try { drawChart(lastResult, a); }
+            catch (chartErr) { console.error('[dca] chart could not be rendered:', chartErr); }
+        }
+    }
+    if (heatGrid) {
+        renderHeatLegend(heatGrid);
+        if (!heatHover) showHeatReadout(null);
+        queueHeatDraw();
+    }
+}
+
+themeBtn.addEventListener('click', () => {
+    const next = { auto: 'light', light: 'dark', dark: 'auto' }[themeMode()];
+    if (next === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', next);
+    try {
+        if (next === 'auto') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', next);
+    } catch (_) {}
+    applyTheme();
+});
+
+window.matchMedia?.('(prefers-color-scheme: light)')?.addEventListener?.('change', () => {
+    if (themeMode() === 'auto') applyTheme();
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Boot — honour a shared plan (start, freq, amt, match, div), so every view is linkable.
 // Any ?asset= param is ignored: this page prices one asset.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3334,6 +3473,7 @@ document.getElementById('csvBtn').addEventListener('click', downloadCsv);
     if (qs.get('div') === '0')                               plan.reinvest = false;
     planTouched = Object.keys(plan).length > 0;   // a shared plan stays in the URL
     syncScaleButtons();
+    syncThemeToggle();
     applyAsset({ plan });
 })();
 </script>

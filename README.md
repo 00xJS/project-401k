@@ -247,7 +247,7 @@ These are stated on the page too, under *How this works*, but they matter to any
 - **Dividend shares are shown, not hidden** — when reinvesting, the history table and CSV carry a *From Dividends* column, and exports are named `…-reinvested.csv` or `…-price-only.csv`
 - **Always-current data** via an automated GitHub Actions pipeline, with localStorage caching keyed per day
 - **Staleness warning** — the header chip turns amber if the newest close is more than five days old, so weekends and a market holiday stay green
-- **Responsive, dark-only design** — works on desktop and mobile
+- **Responsive design, dark by default with a light theme** (follows the system; auto / light / dark toggle in the footer) — works on desktop and mobile
 - **No external dependencies at runtime** beyond Chart.js (pinned to 4.5.1, with an SRI hash)
 
 ---
