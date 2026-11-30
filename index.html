@@ -1515,11 +1515,27 @@ function ageLabel(ms) {
     return `${Math.round(hrs / 24)}d ago`;
 }
 
+/** Whole UTC calendar months from `start` to `end`: 29 Nov → 29 Nov a year later
+ *  is exactly 12, at any hour of that day. Month ends clamp (31 Jan → 28 Feb is 1).
+ *  Dividing milliseconds by an average year instead put a 365-day year just under
+ *  1.0 until 06:00 UTC, so a one-year run read "11 months". */
+function wholeMonths(start, end) {
+    const y = start.getUTCFullYear(), m = start.getUTCMonth(), d = start.getUTCDate();
+    const timeOfDay = start.getTime() - Date.UTC(y, m, d);
+    const mark = (k) => {
+        const last = new Date(Date.UTC(y, m + k + 1, 0)).getUTCDate();   // day 0 = last of the previous month
+        return Date.UTC(y, m + k, Math.min(d, last)) + timeOfDay;
+    };
+    let n = (end.getUTCFullYear() - y) * 12 + (end.getUTCMonth() - m);
+    if (mark(n) > end.getTime()) n--;
+    return Math.max(0, n);
+}
+
 /** Calculate human-readable duration between two Date objects */
 function calcDuration(start, end) {
-    const ms    = end - start;
-    const years = Math.floor(ms / (1000 * 60 * 60 * 24 * 365.25));
-    const months = Math.floor((ms % (1000 * 60 * 60 * 24 * 365.25)) / (1000 * 60 * 60 * 24 * 30.44));
+    const total  = wholeMonths(start, end);
+    const years  = Math.floor(total / 12);
+    const months = total % 12;
     const parts = [];
     if (years  > 0) parts.push(`${years} year${years   > 1 ? 's' : ''}`);
     if (months > 0) parts.push(`${months} month${months > 1 ? 's' : ''}`);
@@ -2147,6 +2163,7 @@ function simulate(prices, plan, a, endDate = new Date(), dividends = [], opts = 
     const finalDateObj = new Date(prices[finalIdx].ts * 1000);
     const annual = xirr([...flows, { when: finalDateObj, amount: finalValue }], opts.guess);
     const spanYears = (endDate - startDate) / (365.25 * 24 * 3600 * 1000);
+    const spanMonths = wholeMonths(startDate, endDate);   // calendar months: gates the annualised tile
 
     // Plain mean of the prices actually paid. With equal dollars per buy, average
     // cost is their harmonic mean, so it can never land above this.
@@ -2195,7 +2212,7 @@ function simulate(prices, plan, a, endDate = new Date(), dividends = [], opts = 
         purchasedUnits, dividendUnits, dividendCash, purchaseCount,
         reinvested: dividendUnits > 0,   // what the window actually earned, not what was asked for
         reinvestRequested: !!plan.reinvest,
-        finalPrice, finalValue, profit, roi, avgCost, duration, annual, spanYears,
+        finalPrice, finalValue, profit, roi, avgCost, duration, annual, spanYears, spanMonths,
         meanPaid, finalDate, labels, investedData, valueData,
     };
 }
@@ -2552,7 +2569,7 @@ function renderTiles(r, a) {
     const tone = (x) => (x >= 0 ? 'up' : 'down');
     // Only meaningful once a reasonable span has elapsed — over a few weeks
     // XIRR annualises noise into absurd figures.
-    const annualOk = r.annual !== null && isFinite(r.annual) && r.spanYears >= 1;
+    const annualOk = r.annual !== null && isFinite(r.annual) && r.spanMonths >= 12;
     const invested = r.totalEmployer > 0
         ? `You ${fmtMoney(r.totalOwn)} &middot; employer ${fmtMoney(r.totalEmployer)}`
         : `${n.toLocaleString('en-US')} purchase${n === 1 ? '' : 's'}`;

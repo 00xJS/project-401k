@@ -390,8 +390,47 @@ test('formatters', () => {
 
 test('calcDuration reads in whole years and months', () => {
     assert.equal(engine.calcDuration(utc('2020-01-01'), utc('2020-01-15')), 'less than a month');
-    assert.equal(engine.calcDuration(utc('2020-01-01'), utc('2020-04-01')), '2 months');
-    assert.equal(engine.calcDuration(utc('2020-01-01'), utc('2022-07-01')), '2 years and 5 months');
+    assert.equal(engine.calcDuration(utc('2020-01-01'), utc('2020-04-01')), '3 months');
+    assert.equal(engine.calcDuration(utc('2020-01-01'), utc('2022-07-01')), '2 years and 6 months');
+    // Calendar months, not milliseconds over an average month: the day before
+    // the anniversary is still short of it, the anniversary itself is not.
+    assert.equal(engine.calcDuration(utc('2020-01-01'), utc('2020-03-31')), '2 months');
+    assert.equal(engine.calcDuration(utc('2025-11-29'), utc('2026-11-28')), '11 months');
+    assert.equal(engine.calcDuration(utc('2025-11-29'), utc('2026-11-29')), '1 year');
+    // Month ends clamp, and a leap day does not add a month.
+    assert.equal(engine.wholeMonths(utc('2020-01-31'), utc('2020-02-29')), 1);
+    assert.equal(engine.wholeMonths(utc('2020-01-31'), utc('2020-02-28')), 0);
+    assert.equal(engine.wholeMonths(utc('2020-02-29'), utc('2021-02-28')), 12);
+});
+
+test('a run started one year ago reads "1 year" and shows its annualised return at any hour', () => {
+    // 365 days is 0.9993 of a 365.25-day year, so measuring the span in
+    // milliseconds left the default 1-year preset reading "11 months", with the
+    // annualised tile blank, until 06:00 UTC each day.
+    const prices = [];
+    for (let ts = utc('2021-01-01').getTime() / 1000, i = 0; ts <= utc('2022-03-01').getTime() / 1000; ts += 86400, i++) {
+        prices.push({ ts, price: 100 + i * 0.1 });
+    }
+    const plan  = { start: '2021-01-10', freq: 7, own: 100, employer: 0 };
+    const tiles = (end) => {
+        const r = engine.simulate(prices, plan, SPY, new Date(end));
+        engine.renderTiles(r, SPY);
+        return { r, html: engine.doc.getElementById('tiles').innerHTML };
+    };
+
+    for (const end of ['2022-01-10T00:00:00Z', '2022-01-10T03:00:00Z', '2022-01-10T23:59:00Z']) {
+        const { r, html } = tiles(end);
+        assert.equal(r.duration, '1 year', end);
+        assert.equal(r.spanMonths, 12, end);
+        assert.match(html, /Money-weighted \(XIRR\)/, end);
+        assert.doesNotMatch(html, /Shown once a run spans a year/, end);
+    }
+    assert.ok(tiles('2022-01-10T03:00:00Z').r.spanYears < 1, 'the millisecond span is still under 1.0 here');
+
+    // The evening before the anniversary is genuinely short of a year.
+    const before = tiles('2022-01-09T23:00:00Z');
+    assert.equal(before.r.duration, '11 months');
+    assert.match(before.html, /Shown once a run spans a year/);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

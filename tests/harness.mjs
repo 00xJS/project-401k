@@ -90,6 +90,7 @@ function stubStorage() {
 const EXPORTS = `
 ;globalThis.__engine = {
     simulate, xirr, validatePlan, todayStr, calcDuration, userMessageFor,
+    wholeMonths, renderTiles,
     fmtUSD, fmtUnits, fmtMoney, fmtSigned, fmtPct, fmtAmount, fmtCompact, fmtDate,
     isoToDay, dayToIso, ASSETS, asset: asset(),
     heatmapGrid, heatmapJob, heatmapGeometry, heatmapCell, heatmapRowStats,
